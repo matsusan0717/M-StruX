@@ -1,19 +1,22 @@
-1. 記事HTMLにボタンを追加
+### 1. 記事HTMLにボタンを追加
 
-$ 関数の中にある、次の箇所を探してください。
+`$` 関数の中にある、次の箇所を探してください。
 
-js
+```js
 let y="";if(v.length>0){y=`<div class='entry-tag'>${v.map(t=>`<a class='hashtag-pill' href='/search/label/${encodeURIComponent(t.term)}' rel='tag'>${t.term}</a>`).join("")}</div>`}
+```
 
-これを次のように置き換えます。固定ページ(/p/)ではボタンを出さないようにしています。
+これを次のように置き換えます。固定ページ（`/p/`）ではボタンを表示しないようにしています。
 
-js
+```js
 let y="";const isStaticPage=window.location.pathname.startsWith("/p/");const likeHtml=isStaticPage?"":`<div class='like-wrapper'><button class='heart-btn' type='button' aria-label='いいね' data-url='${window.location.href.split("?")[0]}'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z'/></svg></button><span class='like-count' data-count='0'></span></div>`;const tagHtml=v.length>0?`<div class='entry-tag'>${v.map(t=>`<a class='hashtag-pill' href='/search/label/${encodeURIComponent(t.term)}' rel='tag'>${t.term}</a>`).join("")}</div>`:"";if(tagHtml||likeHtml){y=`<div class='entry-tag-container'>${tagHtml}${likeHtml}</div>`}
-2. CSS
+```
 
-]]></b:skin> の直前に追加してください。
+### 2. CSS
 
-css
+`]]></b:skin>` の直前に追加してください。
+
+```css
 /* いいねボタン */
 .entry-tag-container{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
 .entry-tag-container .entry-tag{margin:0;padding-top:0;border-top:none;flex:1;min-width:0}
@@ -28,14 +31,19 @@ css
 .like-count{min-width:1ch;font-size:.9rem;font-weight:600;color:var(--text-muted)}
 .like-count:empty{display:none}
 @keyframes heartPop{0%{transform:scale(1)}30%{transform:scale(1.4)}60%{transform:scale(.9)}100%{transform:scale(1)}}
-3. JS(CDATA付き)
+```
 
-メインのスクリプトの後、<button id='back-to-top'> の前あたりに貼ってください。元のコードからの変更点は次のとおりです。
+### 3. JavaScript（CDATA付き）
 
-一度いいねしたらlocalStorageに記録し、リロードしても押せない状態を維持します。
-MutationObserver の監視対象を body 全体から #view-root に絞り、debounceを入れました。
-通信失敗時の処理を追加しました。
-html
+メインのスクリプトの後、`<button id='back-to-top'>` の前あたりに貼り付けてください。
+
+元のコードからの主な変更点は次のとおりです。
+
+- 一度いいねしたら `localStorage` に記録し、リロードしても押せない状態を維持します。
+- `MutationObserver` の監視対象を `body` 全体から `#view-root` に絞り、debounceを入れています。
+- 通信失敗時の処理を追加しています。
+
+```html
 <script>
 //<![CDATA[
 (function() {
@@ -122,13 +130,17 @@ html
 })();
 //]]>
 </script>
-4. GAS側(クライアント用に新規作成)
+```
 
-先ほどのカスタム版のGAS URLは、あなた自身のスプレッドシートにつながっています。クライアントの案件にそのまま使うと、いいね数があなたのシートに溜まってしまうので、クライアント側で新しく作ってもらうのが安全です。
+### 4. GAS側（クライアント用に新規作成）
 
-スプレッドシートの「拡張機能 → Apps Script」に貼ってください。
+先ほどのカスタム版のGAS URLは、あなた自身のスプレッドシートにつながっています。
 
-js
+クライアントの案件にそのまま使うと、いいね数があなたのシートに蓄積されてしまうため、クライアント側で新しく作成してもらうのが安全です。
+
+スプレッドシートの「拡張機能 → Apps Script」に、次のコードを貼り付けてください。
+
+```js
 const SHEET_NAME = 'likes';
 
 function getSheet_() {
@@ -182,10 +194,17 @@ function doPost(e) {
     lock.release();
   }
 }
+```
 
-デプロイは「ウェブアプリ」で、次のように設定します。
+#### ウェブアプリとしてデプロイ
 
-次のユーザーとして実行: 自分
-アクセスできるユーザー: 全員
+コードを貼り付けたら、ウェブアプリとしてデプロイします。
 
-発行されたURLを、上のJSの GAS_URL に入れてください。コードを修正した場合は、「新しいバージョン」で再デプロイしないと反映されません。
+設定は次のとおりです。
+
+- **次のユーザーとして実行：** 自分
+- **アクセスできるユーザー：** 全員
+
+発行されたウェブアプリのURLを、上記JavaScriptの `GAS_URL` に設定してください。
+
+なお、コードを修正した場合は、「新しいバージョン」を選択して再デプロイしないと変更内容が反映されません。
