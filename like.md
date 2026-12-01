@@ -37,12 +37,6 @@ let y="";const isStaticPage=window.location.pathname.startsWith("/p/");const lik
 
 メインのスクリプトの後、`<button id='back-to-top'>` の前あたりに貼り付けてください。
 
-元のコードからの主な変更点は次のとおりです。
-
-- 一度いいねしたら `localStorage` に記録し、リロードしても押せない状態を維持します。
-- `MutationObserver` の監視対象を `body` 全体から `#view-root` に絞り、debounceを入れています。
-- 通信失敗時の処理を追加しています。
-
 ```html
 <script>
 //<![CDATA[
